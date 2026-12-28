@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Isaac Bakshi",
+    "email": "customer1@example.com"
+  },
+  {
+    "name": "Anvi Konda",
+    "email": "customer2@example.com"
+  },
+  {
+    "name": "Udant Dewan",
+    "email": "customer3@example.com"
+  },
+  {
+    "name": "Harsh Chahal",
+    "email": "customer4@example.com"
+  },
+  {
+    "name": "Pahal Balay",
+    "email": "customer5@example.com"
+  },
+  {
+    "name": "Ayushman Chander",
+    "email": "customer6@example.com"
+  },
+  {
+    "name": "Tejas Kaul",
+    "email": "customer7@example.com"
+  },
+  {
+    "name": "Yashasvi Bala",
+    "email": "customer8@example.com"
+  },
+  {
+    "name": "Rushil Saini",
+    "email": "customer9@example.com"
+  },
+  {
+    "name": "Thomas Sen",
+    "email": "customer10@example.com"
+  }
+]

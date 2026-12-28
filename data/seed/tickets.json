@@ -1,0 +1,32 @@
+[
+  {
+    "customer_email": "customer1@example.com",
+    "category": "delivery",
+    "description": "My order is delayed",
+    "status": "open"
+  },
+  {
+    "customer_email": "customer2@example.com",
+    "category": "damaged_product",
+    "description": "The product arrived damaged",
+    "status": "open"
+  },
+  {
+    "customer_email": "customer3@example.com",
+    "category": "payment",
+    "description": "My payment failed but money was deducted",
+    "status": "open"
+  },
+  {
+    "customer_email": "customer4@example.com",
+    "category": "refund",
+    "description": "I have not received my refund",
+    "status": "open"
+  },
+  {
+    "customer_email": "customer5@example.com",
+    "category": "other",
+    "description": "I received the wrong item",
+    "status": "open"
+  }
+]
