@@ -7,6 +7,9 @@ A backend AI support agent for ShopEase, a fictional e-commerce store.
 First create a PostgreSQL database named `shopease` and a `.env` file with
 `DATABASE_URL`, `GOOGLE_API_KEY` and `SECRET_KEY`.
 
+To get escalation emails, also add `SMTP_EMAIL`, `SMTP_PASSWORD` (a Gmail app password)
+and `SUPPORT_EMAIL` (the inbox that receives them).
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt

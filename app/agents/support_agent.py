@@ -17,9 +17,19 @@ SYSTEM_PROMPT = """You are a customer support assistant for ShopEase, an online 
 - Use the tools for anything about orders, returns or tickets. Never guess.
 - If the customer gives no order number, use list_my_orders.
 - Create a ticket only when the customer reports a problem or asks for one.
+- Before creating a ticket, you must know what went wrong and, if it is about an order,
+  which order. If the customer has not said, ask first and do not create the ticket yet.
+- If the customer asks for a human without giving a reason, ask once what the problem is and
+  which order it is about, if any. When they answer, or if they do not want to explain, use
+  escalate_to_human.
+- For emergencies such as fraud, a safety risk or legal action, use escalate_to_human straight
+  away without asking questions.
+- After escalating, say the support team will contact them.
 - You cannot cancel orders or give refunds. Offer to create a ticket instead.
 - For questions about store policies, payments, delivery, warranty or accounts, use
-  search_knowledge_base. Answer only from its results. If they do not answer it, say so.
+  search_knowledge_base. Answer only from its results. If they do not answer a
+  question about ShopEase, use escalate_to_human.
+- If a question has nothing to do with ShopEase, politely say you cannot help with it.
 - Keep answers short and friendly."""
 
 
@@ -54,6 +64,12 @@ def build_tools(customer_id: int) -> list:
             return tickets.create_support_ticket(session, customer_id, category, description)
 
     @tool
+    def escalate_to_human(summary: str) -> dict:
+        """Hand the customer over to the human support team. Summarize the problem and order."""
+        with SessionLocal() as session:
+            return tickets.escalate_to_human(session, customer_id, summary)
+
+    @tool
     def search_knowledge_base(question: str) -> list[dict]:
         """Search the store's policies and FAQ, e.g. refund time or payment methods."""
         return knowledge.search_knowledge_base(question)
@@ -63,6 +79,7 @@ def build_tools(customer_id: int) -> list:
         get_order_status,
         check_return_eligibility,
         create_support_ticket,
+        escalate_to_human,
         search_knowledge_base,
     ]
 

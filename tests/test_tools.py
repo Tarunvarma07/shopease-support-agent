@@ -5,8 +5,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.database import Base, Customer, Order, Ticket
+from app.services import notifications
 from app.tools.orders import check_return_eligibility, get_order_status, list_my_orders
-from app.tools.tickets import create_support_ticket
+from app.tools.tickets import create_support_ticket, escalate_to_human
 
 
 @pytest.fixture
@@ -116,3 +117,56 @@ def test_list_my_orders_shows_only_own_orders(session):
 
 def test_list_my_orders_is_empty_without_orders(session):
     assert list_my_orders(session, customer_id=2) == []
+
+
+class FakeEmailServer:
+    """Stands in for Gmail, so the tests never send a real email."""
+
+    sent = []
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def login(self, email, password):
+        if password == "wrong":
+            raise notifications.smtplib.SMTPAuthenticationError(535, b"Bad password")
+
+    def send_message(self, message):
+        self.sent.append(message)
+
+
+@pytest.mark.parametrize("password, emails_sent", [("correct", 1), ("wrong", 0)])
+def test_escalation_always_saves_a_ticket(session, monkeypatch, password, emails_sent):
+    monkeypatch.setattr(FakeEmailServer, "sent", [])
+    monkeypatch.setattr(notifications.smtplib, "SMTP_SSL", FakeEmailServer)
+    monkeypatch.setenv("SMTP_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SMTP_PASSWORD", password)
+    monkeypatch.setenv("SUPPORT_EMAIL", "support@example.com")
+
+    result = escalate_to_human(session, customer_id=1, summary="Customer reports fraud")
+
+    assert session.get(Ticket, result["ticket_id"]).category == "escalation"
+    assert len(FakeEmailServer.sent) == emails_sent
+    if emails_sent:
+        assert FakeEmailServer.sent[0]["To"] == "support@example.com"
+        assert "ravi@example.com" in FakeEmailServer.sent[0].get_content()
+
+
+def test_gmail_connection_is_tried_again(monkeypatch):
+    attempts = []
+
+    def stalls_once(*args, **kwargs):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise TimeoutError
+        return "connected"
+
+    monkeypatch.setattr(notifications.smtplib, "SMTP_SSL", stalls_once)
+    assert notifications.connect_to_gmail() == "connected"
+    assert len(attempts) == 2
