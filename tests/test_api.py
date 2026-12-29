@@ -1,13 +1,16 @@
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.api import chat
-from app.api.auth import create_token
+from app.api.auth import SECRET_KEY, create_token
 from app.database import Base, Customer
 from app.main import app
 
@@ -56,13 +59,52 @@ def test_chat_uses_the_customer_from_the_token(agent_calls):
     assert response.json()["reply"] == "Hello customer 5"
 
 
-def test_chat_rejects_a_fake_token():
-    response = client.post(
-        "/api/v1/chat",
-        json={"message": "Hi"},
-        headers={"Authorization": "Bearer fake-token"},
-    )
+def make_token(key, days):
+    expires = datetime.now(timezone.utc) + timedelta(days=days)
+    return jwt.encode({"sub": "5", "exp": expires}, key, algorithm="HS256")
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},  # no token
+        {"Authorization": "Bearer fake-token"},
+        {"Authorization": f"Bearer {make_token(SECRET_KEY, days=-1)}"},  # expired
+        {"Authorization": f"Bearer {make_token('an-attackers-own-secret-key-123456', days=1)}"},
+    ],
+    ids=["missing", "fake", "expired", "wrong key"],
+)
+def test_chat_rejects_bad_tokens(agent_calls, headers):
+    response = client.post("/api/v1/chat", json={"message": "Hi"}, headers=headers)
     assert response.status_code == 401
+    assert agent_calls == []  # the agent never ran
+
+
+@pytest.mark.parametrize("message", ["", "   ", "a" * 2001], ids=["empty", "spaces", "too long"])
+def test_chat_rejects_bad_messages(agent_calls, message):
+    assert send(5, message).status_code == 422
+    assert agent_calls == []
+
+
+def test_ai_failure_gives_a_clear_error(agent_calls, monkeypatch):
+    def broken_agent(*args):
+        raise RuntimeError("secret AI details")
+
+    monkeypatch.setattr(chat, "run_agent", broken_agent)
+    response = send(5, "Hi")
+    assert response.status_code == 503
+    assert "secret" not in response.text
+
+
+@pytest.mark.parametrize("conversation_id", [None, 1], ids=["saving", "loading"])
+def test_database_failure_gives_a_clear_error(agent_calls, monkeypatch, conversation_id):
+    def broken_database():
+        raise OperationalError("SELECT 1", {}, Exception("secret database details"))
+
+    monkeypatch.setattr(chat, "SessionLocal", broken_database)
+    response = send(5, "Hi", conversation_id)
+    assert response.status_code == 503
+    assert "secret" not in response.text
 
 
 def test_chat_remembers_earlier_messages(agent_calls):
