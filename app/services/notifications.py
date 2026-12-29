@@ -25,7 +25,9 @@ def connect_to_gmail() -> smtplib.SMTP_SSL:
                 raise
 
 
-def send_escalation_email(ticket_id: int, customer_email: str, summary: str) -> bool:
+def send_escalation_email(
+    ticket_id: int, customer_email: str, summary: str, conversation: str
+) -> bool:
     """Email the support team about an escalation. Return True if it was sent."""
     sender = os.getenv("SMTP_EMAIL")
     password = os.getenv("SMTP_PASSWORD")
@@ -39,7 +41,11 @@ def send_escalation_email(ticket_id: int, customer_email: str, summary: str) -> 
     message["Subject"] = f"[ShopEase] Escalation - Ticket #{ticket_id}"
     message["From"] = sender
     message["To"] = support_email
-    message.set_content(f"Customer: {customer_email}\n\nWhat happened:\n{summary}")
+    message.set_content(
+        f"Customer: {customer_email}\n\n"
+        f"What happened:\n{summary}\n\n"
+        f"Conversation:\n{conversation}"
+    )
 
     try:
         with connect_to_gmail() as server:

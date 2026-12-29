@@ -1,11 +1,11 @@
 import sys
-from typing import Literal
+from typing import Annotated, Literal
 
 from langchain_core.messages import SystemMessage
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import START, MessagesState, StateGraph
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import InjectedState, ToolNode, tools_condition
 
 from app.database import SessionLocal
 from app.tools import knowledge, orders, tickets
@@ -19,9 +19,12 @@ SYSTEM_PROMPT = """You are a customer support assistant for ShopEase, an online 
 - Create a ticket only when the customer reports a problem or asks for one.
 - Before creating a ticket, you must know what went wrong and, if it is about an order,
   which order. If the customer has not said, ask first and do not create the ticket yet.
-- If the customer asks for a human without giving a reason, ask once what the problem is and
-  which order it is about, if any. When they answer, or if they do not want to explain, use
-  escalate_to_human.
+- If a complaint does not say what went wrong, ask what happened and which order it is about,
+  if any. Do not create a ticket or escalate yet.
+- If the customer asks for a human without giving a reason, do not use any tool yet. Ask once
+  what the problem is and which order it is about, if any.
+- After they reply, always use escalate_to_human, even if they give few details. Do not use
+  create_support_ticket for them, because they asked for a human.
 - For emergencies such as fraud, a safety risk or legal action, use escalate_to_human straight
   away without asking questions.
 - After escalating, say the support team will contact them.
@@ -31,6 +34,18 @@ SYSTEM_PROMPT = """You are a customer support assistant for ShopEase, an online 
   question about ShopEase, use escalate_to_human.
 - If a question has nothing to do with ShopEase, politely say you cannot help with it.
 - Keep answers short and friendly."""
+
+
+def format_conversation(messages: list) -> str:
+    """Write the chat as text for the support team, without the tool results."""
+    names = {"human": "Customer", "ai": "Agent"}
+    lines = []
+    for message in messages:
+        if message.type in names and message.text:
+            # Indent extra lines, so a customer cannot fake an "Agent:" line
+            text = message.text.replace("\n", "\n    ")
+            lines.append(f"{names[message.type]}: {text}")
+    return "\n".join(lines)
 
 
 def build_tools(customer_id: int) -> list:
@@ -64,10 +79,14 @@ def build_tools(customer_id: int) -> list:
             return tickets.create_support_ticket(session, customer_id, category, description)
 
     @tool
-    def escalate_to_human(summary: str) -> dict:
+    def escalate_to_human(
+        summary: str,
+        messages: Annotated[list, InjectedState("messages")],  # added by LangGraph, not the AI
+    ) -> dict:
         """Hand the customer over to the human support team. Summarize the problem and order."""
         with SessionLocal() as session:
-            return tickets.escalate_to_human(session, customer_id, summary)
+            conversation = format_conversation(messages)
+            return tickets.escalate_to_human(session, customer_id, summary, conversation)
 
     @tool
     def search_knowledge_base(question: str) -> list[dict]:

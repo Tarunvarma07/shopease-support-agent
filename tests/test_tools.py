@@ -149,13 +149,20 @@ def test_escalation_always_saves_a_ticket(session, monkeypatch, password, emails
     monkeypatch.setenv("SMTP_PASSWORD", password)
     monkeypatch.setenv("SUPPORT_EMAIL", "support@example.com")
 
-    result = escalate_to_human(session, customer_id=1, summary="Customer reports fraud")
+    result = escalate_to_human(
+        session,
+        customer_id=1,
+        summary="Customer reports fraud",
+        conversation="Customer: Someone used my account",
+    )
 
     assert session.get(Ticket, result["ticket_id"]).category == "escalation"
     assert len(FakeEmailServer.sent) == emails_sent
     if emails_sent:
         assert FakeEmailServer.sent[0]["To"] == "support@example.com"
-        assert "ravi@example.com" in FakeEmailServer.sent[0].get_content()
+        content = FakeEmailServer.sent[0].get_content()
+        assert "ravi@example.com" in content
+        assert "Customer: Someone used my account" in content
 
 
 def test_gmail_connection_is_tried_again(monkeypatch):

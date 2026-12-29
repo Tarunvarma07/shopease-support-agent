@@ -19,10 +19,12 @@ def create_support_ticket(
     }
 
 
-def escalate_to_human(session: Session, customer_id: int, summary: str) -> dict:
+def escalate_to_human(
+    session: Session, customer_id: int, summary: str, conversation: str
+) -> dict:
     """Save an escalation ticket first, then email the support team."""
     ticket = create_support_ticket(session, customer_id, "escalation", summary)
     customer = session.get(Customer, customer_id)
     # The ticket is already saved, so nothing is lost if the email fails
-    send_escalation_email(ticket["ticket_id"], customer.email, summary)
+    send_escalation_email(ticket["ticket_id"], customer.email, summary, conversation)
     return ticket

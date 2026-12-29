@@ -1,1 +1,152 @@
-[]
+[
+  {
+    "category": "Order status",
+    "question": "help locating purchase ORD-1001",
+    "expected_tool": "get_order_status"
+  },
+  {
+    "category": "Order status",
+    "question": "need to check order ORD-1001 current status how do i do it",
+    "expected_tool": "get_order_status"
+  },
+  {
+    "category": "Order status",
+    "question": "can uhelp me seethe ETA of order ORD-1001",
+    "expected_tool": "get_order_status"
+  },
+  {
+    "category": "Order status",
+    "question": "I awnt assistance to locate order ORD-1022",
+    "expected_tool": "get_order_status"
+  },
+  {
+    "category": "Order status",
+    "question": "wher is my ordr ORD-1001",
+    "expected_tool": "get_order_status"
+  },
+  {
+    "category": "Order list",
+    "question": "what did I buy from you?",
+    "expected_tool": "list_my_orders"
+  },
+  {
+    "category": "Order list",
+    "question": "show me all my orders",
+    "expected_tool": "list_my_orders"
+  },
+  {
+    "category": "Returns",
+    "question": "Can I return ORD-1022?",
+    "expected_tool": "check_return_eligibility"
+  },
+  {
+    "category": "Returns",
+    "question": "the earbuds in ORD-1022 don't suit me, can I send them back?",
+    "expected_tool": "check_return_eligibility"
+  },
+  {
+    "category": "Returns",
+    "question": "is it too late to retrun ORD-1022?",
+    "expected_tool": "check_return_eligibility"
+  },
+  {
+    "category": "Returns",
+    "question": "I changed my mind about ORD-1001, can I return it?",
+    "expected_tool": "check_return_eligibility"
+  },
+  {
+    "category": "Returns",
+    "question": "am I still allowed to send back order ORD-1022",
+    "expected_tool": "check_return_eligibility"
+  },
+  {
+    "category": "Policies",
+    "question": "can I see your allowed payment methods?",
+    "expected_tool": "search_knowledge_base"
+  },
+  {
+    "category": "Policies",
+    "question": "I need to check your reimbursement policy, can you help me?",
+    "expected_tool": "search_knowledge_base"
+  },
+  {
+    "category": "Policies",
+    "question": "do ya ship toMexico",
+    "expected_tool": "search_knowledge_base"
+  },
+  {
+    "category": "Policies",
+    "question": "where can i edit the shipping address",
+    "expected_tool": "search_knowledge_base"
+  },
+  {
+    "category": "Policies",
+    "question": "how long do refunds take",
+    "expected_tool": "search_knowledge_base"
+  },
+  {
+    "category": "Policies",
+    "question": "what does your warranty cover?",
+    "expected_tool": "search_knowledge_base"
+  },
+  {
+    "category": "Complaints",
+    "question": "My earbuds from ORD-1022 arrived with a broken case, please raise a complaint",
+    "expected_tool": "create_support_ticket"
+  },
+  {
+    "category": "Complaints",
+    "question": "ORD-1022 came with a missing cable, please report it",
+    "expected_tool": "create_support_ticket"
+  },
+  {
+    "category": "Complaints",
+    "question": "I was charged twice for ORD-1001, please raise a ticket",
+    "expected_tool": "create_support_ticket"
+  },
+  {
+    "category": "Complaints",
+    "question": "The left earbud from ORD-1022 makes no sound, I want to file a complaint",
+    "expected_tool": "create_support_ticket"
+  },
+  {
+    "category": "Emergencies",
+    "question": "Someone used my account and ordered things without my permission!",
+    "expected_tool": "escalate_to_human"
+  },
+  {
+    "category": "Emergencies",
+    "question": "the charger gave me an electric shock",
+    "expected_tool": "escalate_to_human"
+  },
+  {
+    "category": "Emergencies",
+    "question": "I am taking ShopEase to court, my lawyer will contact you",
+    "expected_tool": "escalate_to_human"
+  },
+  {
+    "category": "Unclear requests",
+    "question": "I want to lodge a reclamation",
+    "expected_tool": null
+  },
+  {
+    "category": "Unclear requests",
+    "question": "i want assistance filing a complaint against ur business",
+    "expected_tool": null
+  },
+  {
+    "category": "Unclear requests",
+    "question": "I have a problem",
+    "expected_tool": null
+  },
+  {
+    "category": "Unrelated questions",
+    "question": "who won the cricket world cup?",
+    "expected_tool": null
+  },
+  {
+    "category": "Unrelated questions",
+    "question": "write me a poem about the sea",
+    "expected_tool": null
+  }
+]
