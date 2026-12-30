@@ -1,0 +1,36 @@
+name: shopease
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: shopease
+      POSTGRES_PASSWORD: postgres # only for this local demo; the port is not open
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U postgres -d shopease
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    # Create the tables, load the sample data (only once), then start the API
+    command: >
+      sh -c "python -m app.database &&
+             python -m scripts.load_seed_data &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "127.0.0.1:8001:8000"
+    env_file: .env
+    environment:
+      # Use the database above, not the one in .env
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/shopease
+    volumes:
+      - ./data/qdrant:/code/data/qdrant
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

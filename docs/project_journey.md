@@ -189,6 +189,24 @@ and the prompt was improved using two of them. New questions would be a fairer t
 - **Automatic test:** Even if the AI sends another customer's ID to a tool, the order is not found.
 - **Lesson:** The AI may be tricked, so the code must be the part that protects the data.
 
+## 12. Docker
+
+**12.1 The first image build failed**
+- **Problem:** The build stopped with "TLS handshake timeout".
+- **Investigation:** Ping lost 3 of 8 messages, and websites also failed outside Docker. The
+  Dockerfile was not the cause.
+- **Fix:** Build again on a better connection, and let `pip` retry downloads.
+- **Lesson:** Check the network before changing working code.
+
+**12.2 `localhost` means something else in a container**
+- **Problem:** Inside a container, `localhost` is the container itself, so the API could not reach
+  PostgreSQL on the computer.
+- **Fix:** Docker Compose starts PostgreSQL as a second container, and the API connects to it by
+  its name, `db`.
+
+**12.3 Keeping secrets out of the image**
+- **Fix:** `.dockerignore` leaves out `.env`. The settings are given only when the container runs.
+
 ## Known limits
 
 - The evaluation checks which tool was used, not whether every reply is correct.
